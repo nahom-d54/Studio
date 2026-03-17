@@ -1,0 +1,6 @@
+{
+    "name": "audio-extractor",
+    "version": "1.0.0",
+    "main": "src/AudioExtractorModule.ts",
+    "private": true
+}

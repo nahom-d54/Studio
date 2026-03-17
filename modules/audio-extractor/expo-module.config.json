@@ -1,0 +1,11 @@
+{
+    "name": "AudioExtractor",
+    "platforms": [
+        "android"
+    ],
+    "android": {
+        "modules": [
+            "expo.modules.audioextractor.AudioExtractorModule"
+        ]
+    }
+}

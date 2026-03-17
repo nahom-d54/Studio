@@ -1,5 +1,5 @@
 import { supabase } from "@/lib/supabase"
-import axios from 'axios'
+import { extractAudioFromYoutube } from "@/api/audio-extractor";
 
 type LinkData = {
   url: string,
@@ -21,12 +21,13 @@ export const searchLink = async (data: LinkData) => {
       throw addingError;
     }
 
-    const response = await axios.post(
-      process.env.EXPO_PUBLIC_AUDIO_API!,
-      { url }
-    );
+    const extracted = await extractAudioFromYoutube(url);
 
-    return response.data;
+    return {
+      audioUrl: extracted.audioUrl,
+      title: extracted.title,
+      thumbnail: extracted.thumbnail,
+    };
 
   } catch (error) {
     throw error;

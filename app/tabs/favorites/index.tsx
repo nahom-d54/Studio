@@ -1,6 +1,6 @@
-import { colors } from '@/assets/colors'
-import { View, Text, FlatList, Image, Pressable } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { colors } from '@/assets/colors';
+import { View, Text, FlatList, Image, Pressable } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { useUser } from '@/hooks/useUser';
 import { useQuery } from '@tanstack/react-query';
@@ -30,28 +30,26 @@ type Favorite = {
 
 const Favorites = () => {
   const { data: user } = useUser();
-  const router = useRouter()
+  const router = useRouter();
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
   const { data: favorites } = useQuery({
     queryKey: ['favorites', user?.id],
     queryFn: () => fetchFavoritesById(user!.id),
-    enabled: !!user?.id
+    enabled: !!user?.id,
   });
 
   const queryClient = useQueryClient();
 
   const truncateByChars = (text?: string, maxChars = 50) => {
-    if (!text) return "";
+    if (!text) return '';
     if (text.length <= maxChars) return text;
-    return text.slice(0, maxChars) + "...";
+    return text.slice(0, maxChars) + '...';
   };
-
-
 
   const handlePlayFavorite = async (item: Favorite) => {
     if (!user?.id) return;
-    toast.success("wait a moment...");
+    toast.success('wait a moment...');
 
     try {
       setLoadingId(item.id);
@@ -63,7 +61,7 @@ const Favorites = () => {
 
       if (res?.audioUrl) {
         router.replace({
-          pathname: "/inner/player",
+          pathname: '/inner/player',
           params: {
             audioUrl: res.audioUrl,
             title: res.title ?? item.title,
@@ -73,7 +71,8 @@ const Favorites = () => {
         });
       }
     } catch (error) {
-      toast.error('unable to play favorites')
+      const message = error instanceof Error ? error.message : 'unable to play favorites';
+      toast.error(message);
     } finally {
       setLoadingId(null);
     }
@@ -86,30 +85,30 @@ const Favorites = () => {
         queryKey: ['favorites', user?.id],
       });
     } catch (error) {
-      toast.error('unable to delete!')
+      toast.error('unable to delete!');
     }
-  }
+  };
 
   return (
     <SafeAreaView
       style={{
         backgroundColor: colors.background,
-        height: '100%'
+        height: '100%',
       }}
-      className='p-3'
-    >
-      <View className='flex-row items-center'>
-        <Feather name='target' size={25} />
+      className="p-3">
+      <View className="flex-row items-center">
+        <Feather name="target" size={25} />
         <Text
           style={{
-            fontFamily: "readexBold",
-            fontSize: 20
+            fontFamily: 'readexBold',
+            fontSize: 20,
           }}
-          className='pl-2'
-        >Your favorites</Text>
+          className="pl-2">
+          Your favorites
+        </Text>
       </View>
 
-      <View className='w-[100%]'>
+      <View className="w-[100%]">
         <FlatList
           data={favorites}
           keyExtractor={(item) => item.id.toString()}
@@ -119,31 +118,28 @@ const Favorites = () => {
           contentContainerStyle={{ gap: 12 }}
           renderItem={({ item }) => (
             <Pressable
-              className="flex-1 border p-2 rounded-lg"
-              onPress={() => handlePlayFavorite(item)}
-            >
-              <View >
+              className="flex-1 rounded-lg border p-2"
+              onPress={() => handlePlayFavorite(item)}>
+              <View>
                 <Image
                   source={{ uri: item.thumbnail }}
                   style={{
                     width: '100%',
-                    height: 150
+                    height: 150,
                   }}
                 />
                 <Text
                   style={{
-                    fontFamily: 'readexBold'
+                    fontFamily: 'readexBold',
                   }}
-                  className="mt-2 capitalize w-full"
-                >
+                  className="mt-2 w-full capitalize">
                   {truncateByChars(item.title, 25)}
                 </Text>
-                <View
-                  className='flex-row justify-between items-center'>
+                <View className="flex-row items-center justify-between">
                   <Text
                     style={{
-                      fontFamily: "readexExtraLight",
-                      fontSize: 15
+                      fontFamily: 'readexExtraLight',
+                      fontSize: 15,
                     }}
                     className="mt-2 w-[60%]">
                     {truncateByChars(item.url, 50)}
@@ -151,45 +147,45 @@ const Favorites = () => {
 
                   <AlertDialog>
                     <AlertDialogTrigger>
-                      <View className="p-2 rounded-gull">
-                        <Feather name='trash-2' size={20} />
+                      <View className="rounded-gull p-2">
+                        <Feather name="trash-2" size={20} />
                       </View>
                     </AlertDialogTrigger>
-                    <AlertDialogContent style={{
-                      backgroundColor: colors.background
-                    }}>
+                    <AlertDialogContent
+                      style={{
+                        backgroundColor: colors.background,
+                      }}>
                       <AlertDialogHeader>
-                        <AlertDialogDescription style={{
-                          fontFamily: 'readexLight'
-                        }}>
+                        <AlertDialogDescription
+                          style={{
+                            fontFamily: 'readexLight',
+                          }}>
                           are you sure you want to remove?
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter className="flex-row justify-center">
-                        <AlertDialogCancel style={{
-                          backgroundColor: colors.secondary
-                        }}
-                        >
+                        <AlertDialogCancel
+                          style={{
+                            backgroundColor: colors.secondary,
+                          }}>
                           <Text
                             style={{
-                              color: "#FFF",
-                              fontFamily: 'readexRegular'
-                            }}
-                          >
+                              color: '#FFF',
+                              fontFamily: 'readexRegular',
+                            }}>
                             Cancel
                           </Text>
                         </AlertDialogCancel>
-                        <AlertDialogAction style={{
-                          backgroundColor: colors.primary,
-                        }}
-                          onPress={() => deleteAFavorite(item?.id)}
-                        >
+                        <AlertDialogAction
+                          style={{
+                            backgroundColor: colors.primary,
+                          }}
+                          onPress={() => deleteAFavorite(item?.id)}>
                           <Text
                             style={{
-                              color: "#FFF",
-                              fontFamily: 'readexRegular'
-                            }}
-                          >
+                              color: '#FFF',
+                              fontFamily: 'readexRegular',
+                            }}>
                             Remove
                           </Text>
                         </AlertDialogAction>
@@ -203,7 +199,7 @@ const Favorites = () => {
         />
       </View>
     </SafeAreaView>
-  )
-}
+  );
+};
 
-export default Favorites 
+export default Favorites;

@@ -1,29 +1,39 @@
 export const terms = [
   {
     id: 1,
-    title: "Purpose of the App",
-    description: "This app is designed solely to let users enjoy YouTube videos as audio in the background. It provides a seamless way to listen to your favorite YouTube content without watching the video."
+    title: 'Purpose of the App',
+    description:
+      'This app is designed solely to let users enjoy YouTube videos as audio in the background. It provides a seamless way to listen to your favorite YouTube content without watching the video.',
   },
   {
     id: 2,
-    title: "API & Performance",
-    description: "The app uses a custom API built with yt-dlp to fetch and convert YouTube videos into audio. Please note that audio may take a few seconds to load depending on network speed and video size."
+    title: 'API & Performance',
+    description:
+      'On Android, the app extracts audio on-device using a native yt-dlp integration. Extraction can take a few seconds depending on your network and the target video.',
   },
   {
     id: 3,
-    title: "How It Works",
-    description: "Users can insert a YouTube URL to start playing audio → Played audio is automatically saved in history for easy access → While playing, users can save audio to favorites for quick playback later"
+    title: 'How It Works',
+    description:
+      'Users can insert a YouTube URL to start playing audio → Played audio is automatically saved in history for easy access → While playing, users can save audio to favorites for quick playback later',
   },
   {
     id: 4,
-    title: "Feedback & Requests",
-    description: "We welcome suggestions, feedback, and requests! You can share your thoughts through our Telegram channel linked in the app profile."
+    title: 'Playback Limitations',
+    description:
+      'Some videos may fail to extract (for example: private, restricted, or unavailable videos, and videos without audio streams). In these cases the app shows an error and keeps your current session stable.',
+  },
+  {
+    id: 5,
+    title: 'Feedback & Requests',
+    description:
+      'We welcome suggestions, feedback, and requests! You can share your thoughts through our Telegram channel linked in the app profile.',
   },
 
   {
-    id: 5,
-    title: "User Responsibility",
-    description: "This app is for personal entertainment purposes only. Users must not use it to distribute copyrighted content unlawfully."
+    id: 6,
+    title: 'User Responsibility',
+    description:
+      'This app is for personal entertainment purposes only. Users must not use it to distribute copyrighted content unlawfully.',
   },
-
-]
+];

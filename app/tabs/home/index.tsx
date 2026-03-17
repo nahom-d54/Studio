@@ -57,7 +57,8 @@ const Home = () => {
       setLoading(false);
     } catch (error) {
       setLoading(false);
-      toast.error('unable to search the video');
+      const message = error instanceof Error ? error.message : 'unable to search the video';
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -109,7 +110,8 @@ const Home = () => {
         });
       }
     } catch (error) {
-      toast.error('error playing history');
+      const message = error instanceof Error ? error.message : 'error playing history';
+      toast.error(message);
     } finally {
       setHistorying(false);
     }

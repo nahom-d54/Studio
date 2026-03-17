@@ -10,6 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
+import { checkForExtractorUpdatesOnAppOpen } from '@/api/audio-extractor';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -30,6 +31,8 @@ export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient());
 
   useEffect(() => {
+    checkForExtractorUpdatesOnAppOpen();
+
     const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
       queryClient.setQueryData(['authSession'], session ?? null);
       queryClient.invalidateQueries({ queryKey: ['user'] });

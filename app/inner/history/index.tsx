@@ -1,16 +1,16 @@
-import { colors } from "@/assets/colors"
-import { Button } from "@/components/ui/button"
-import { View, Text, FlatList, Image } from "react-native"
-import { Input } from "@/components/ui/input";
+import { colors } from '@/assets/colors';
+import { Button } from '@/components/ui/button';
+import { View, Text, FlatList, Image } from 'react-native';
+import { Input } from '@/components/ui/input';
 import { Feather } from '@expo/vector-icons';
-import { SafeAreaView } from "react-native-safe-area-context"
-import { useRouter } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
-import { getLinks, searchLink } from "@/api/link.controller";
-import { fetchYTData } from "@/api/youtube.data";
-import { useUser } from "@/hooks/useUser";
-import { useState, useMemo } from "react";
-import { toast } from "sonner-native";
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { useQuery } from '@tanstack/react-query';
+import { getLinks, searchLink } from '@/api/link.controller';
+import { fetchYTData } from '@/api/youtube.data';
+import { useUser } from '@/hooks/useUser';
+import { useState, useMemo } from 'react';
+import { toast } from 'sonner-native';
 
 interface YTVideo {
   videoId: string;
@@ -20,11 +20,11 @@ interface YTVideo {
 }
 
 const HistoryScreen = () => {
-  const router = useRouter()
+  const router = useRouter();
   const { data: user } = useUser();
-  const [historying, setHistorying] = useState<boolean>(false)
-  const [searchText, setSearchText] = useState<string>("")
-  const [ascending, setAscending] = useState<boolean>(true)
+  const [historying, setHistorying] = useState<boolean>(false);
+  const [searchText, setSearchText] = useState<string>('');
+  const [ascending, setAscending] = useState<boolean>(true);
 
   const { data: linksResponse } = useQuery({
     queryKey: ['links', user?.id],
@@ -39,14 +39,15 @@ const HistoryScreen = () => {
   });
 
   const filteredVideos = useMemo(() => {
-    if (!ytVideos) return []
-    let filtered = ytVideos.filter(item =>
-      item.title.toLowerCase().includes(searchText.toLowerCase()) ||
-      item.channel.toLowerCase().includes(searchText.toLowerCase())
-    )
-    if (!ascending) filtered = filtered.reverse()
-    return filtered
-  }, [ytVideos, searchText, ascending])
+    if (!ytVideos) return [];
+    let filtered = ytVideos.filter(
+      (item) =>
+        item.title.toLowerCase().includes(searchText.toLowerCase()) ||
+        item.channel.toLowerCase().includes(searchText.toLowerCase())
+    );
+    if (!ascending) filtered = filtered.reverse();
+    return filtered;
+  }, [ytVideos, searchText, ascending]);
 
   const handlePlayHistory = async (item: YTVideo) => {
     if (!user?.id) return;
@@ -66,7 +67,8 @@ const HistoryScreen = () => {
         });
       }
     } catch (error) {
-      toast.error('unable to play')
+      const message = error instanceof Error ? error.message : 'unable to play';
+      toast.error(message);
     } finally {
       setHistorying(false);
     }
@@ -75,29 +77,21 @@ const HistoryScreen = () => {
   return (
     <SafeAreaView
       style={{ height: '100%', backgroundColor: colors.background }}
-      className="px-3 py-1"
-    >
+      className="px-3 py-1">
       <View className="flex-row items-center">
-        <Button
-          size="icon"
-          variant="ghost"
-          onPress={() => router.replace("/tabs/home")}
-        >
+        <Button size="icon" variant="ghost" onPress={() => router.replace('/tabs/home')}>
           <Feather name="chevron-left" size={24} color={colors.secondary} />
         </Button>
-        <View className="w-[90%] flex justify-center">
-          <Text
-            className="text-center"
-            style={{ fontFamily: "readexBold", fontSize: 20 }}
-          >
+        <View className="flex w-[90%] justify-center">
+          <Text className="text-center" style={{ fontFamily: 'readexBold', fontSize: 20 }}>
             Recently played
           </Text>
         </View>
       </View>
 
-      <View className="px-3 mt-3">
+      <View className="mt-3 px-3">
         <Input
-          style={{ fontFamily: "readexExtraLight", fontSize: 13 }}
+          style={{ fontFamily: 'readexExtraLight', fontSize: 13 }}
           placeholder="search for your recent plays..."
           value={searchText}
           onChangeText={setSearchText}
@@ -105,12 +99,12 @@ const HistoryScreen = () => {
       </View>
 
       <View className="mt-5 flex-row justify-between px-1">
-        <Text style={{ fontFamily: "readexBold", fontSize: 15 }} className="mb-1">
+        <Text style={{ fontFamily: 'readexBold', fontSize: 15 }} className="mb-1">
           {filteredVideos.length} Items
         </Text>
-        <Button variant="ghost" onPress={() => setAscending(prev => !prev)}>
-          <Text style={{ fontFamily: "readexLight", fontSize: 13 }} className="mb-1">
-            {ascending ? "Ascending" : "Descending"}
+        <Button variant="ghost" onPress={() => setAscending((prev) => !prev)}>
+          <Text style={{ fontFamily: 'readexLight', fontSize: 13 }} className="mb-1">
+            {ascending ? 'Ascending' : 'Descending'}
           </Text>
           <Feather name="filter" size={20} />
         </Button>
@@ -118,37 +112,38 @@ const HistoryScreen = () => {
 
       <View style={{ height: 1, backgroundColor: colors.typo, marginVertical: 5 }} />
 
-      <View className='flex-1 mt-2'>
+      <View className="mt-2 flex-1">
         <FlatList
           data={filteredVideos}
           keyExtractor={(item) => item?.videoId.toString()}
           showsVerticalScrollIndicator={false}
           renderItem={({ item }) => (
-            <View className='flex-row justify-between mb-3'>
-              <View className='flex-row w-[60%]'>
+            <View className="mb-3 flex-row justify-between">
+              <View className="w-[60%] flex-row">
                 <Image
                   source={{ uri: item?.thumbnail }}
                   style={{ width: 70, height: 70 }}
-                  className='rounded-sm border'
+                  className="rounded-sm border"
                 />
-                <View className='ml-2 flex-col justify-center'>
-                  <Text style={{ fontFamily: "readexBold", fontSize: 14 }} className='capitalize'>
-                    {item.title.length > 15 ? item.title.slice(0, 15) + "..." : item.title}
+                <View className="ml-2 flex-col justify-center">
+                  <Text style={{ fontFamily: 'readexBold', fontSize: 14 }} className="capitalize">
+                    {item.title.length > 15 ? item.title.slice(0, 15) + '...' : item.title}
                   </Text>
-                  <Text style={{ fontFamily: "readexExtraLight", fontSize: 12 }} className='capitalize'>
+                  <Text
+                    style={{ fontFamily: 'readexExtraLight', fontSize: 12 }}
+                    className="capitalize">
                     {item.channel}
                   </Text>
                 </View>
               </View>
 
               <View className="flex-row">
-                <View className='flex-col justify-center'>
+                <View className="flex-col justify-center">
                   <Button
                     style={{ backgroundColor: colors.primary }}
-                    className="rounded-full justify-center items-center"
+                    className="items-center justify-center rounded-full"
                     onPress={() => handlePlayHistory(item)}
-                    disabled={historying}
-                  >
+                    disabled={historying}>
                     <Image
                       source={require('@/assets/images/play.png')}
                       style={{ width: 15, height: 15, tintColor: 'white' }}
@@ -162,7 +157,7 @@ const HistoryScreen = () => {
         />
       </View>
     </SafeAreaView>
-  )
-}
+  );
+};
 
-export default HistoryScreen
+export default HistoryScreen;
