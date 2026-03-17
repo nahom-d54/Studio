@@ -1,43 +1,60 @@
-import { colors } from "@/assets/colors"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Link } from "expo-router"
-import { View, Text, Image } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
-import { useRouter } from "expo-router"
-import { Controller, useForm } from 'react-hook-form'
-import { AuthSchema, AuthTypes } from "@/schemas/auth.schema"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { toast } from "sonner-native"
-import { useState } from "react"
-import { googleOAuthLogin, registerWithPassword } from "@/api/auth.controller"
+import { colors } from '@/assets/colors';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Link } from 'expo-router';
+import { View, Text, Image } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useRouter } from 'expo-router';
+import { Controller, useForm } from 'react-hook-form';
+import { AuthSchema, AuthTypes } from '@/schemas/auth.schema';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { toast } from 'sonner-native';
+import { useState } from 'react';
+import { googleOAuthLogin, registerWithPassword } from '@/api/auth.controller';
 import { Feather } from '@expo/vector-icons';
 
 const Register = () => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isGoogleLoading, setIsGoogleLoading] = useState<boolean>(false);
 
-  const { formState: { errors }, handleSubmit, control
+  const {
+    formState: { errors },
+    handleSubmit,
+    control,
   } = useForm<AuthTypes>({
     resolver: zodResolver(AuthSchema),
     defaultValues: {
-      email: "",
-      password: ""
-    }
+      email: '',
+      password: '',
+    },
   });
 
   const onSubmit = async (data: AuthTypes) => {
     try {
       setIsLoading(true);
-      await registerWithPassword(data)
-      toast.success('user registred successfully✨')
-      router.push('/login')
+      await registerWithPassword(data);
+      toast.success('user registred successfully✨');
+      router.push('/login');
     } catch (error) {
-      toast.error("invalid credentials")
+      toast.error('invalid credentials');
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
+
+  const onGoogleLogin = async () => {
+    try {
+      setIsGoogleLoading(true);
+      await googleOAuthLogin();
+      toast.success('Google sign-in successful ✨');
+      router.push('/tabs/home');
+    } catch (error) {
+      toast.error('Google sign-in failed. Please try again.');
+    } finally {
+      setIsGoogleLoading(false);
+    }
+  };
 
   return (
     <SafeAreaView style={{ backgroundColor: colors.background, height: '100%' }}>
@@ -46,29 +63,22 @@ const Register = () => {
           <Feather name="arrow-left" size={20} />
         </Link>
 
-        <View className="flex items-center ">
-          <Image source={require("@/assets/images/logo.png")} style={{ width: 100, height: 100 }} />
+        <View className="flex items-center">
+          <Image source={require('@/assets/images/logo.png')} style={{ width: 100, height: 100 }} />
         </View>
 
         <View>
-          <Text
-            className="text-center"
-            style={{ fontFamily: "readexBold", fontSize: 25 }}
-          >
+          <Text className="text-center" style={{ fontFamily: 'readexBold', fontSize: 25 }}>
             Just want to listen
           </Text>
-          <Text
-            className="text-center"
-            style={{ fontFamily: "readexLight", fontSize: 10 }}
-          >
-            Welcome to our platform! Listen to YouTube videos as audio only,
-            and enjoy them in the background while you do other things.
-            Your favorite content, uninterrupted.
+          <Text className="text-center" style={{ fontFamily: 'readexLight', fontSize: 10 }}>
+            Welcome to our platform! Listen to YouTube videos as audio only, and enjoy them in the
+            background while you do other things. Your favorite content, uninterrupted.
           </Text>
         </View>
 
         <View className="mt-5">
-          <Text style={{ fontFamily: "readexRegular", fontSize: 13 }}>Email</Text>
+          <Text style={{ fontFamily: 'readexRegular', fontSize: 13 }}>Email</Text>
           <Controller
             control={control}
             name="email"
@@ -76,7 +86,7 @@ const Register = () => {
               <>
                 <Input
                   placeholder="example@gmail.com"
-                  style={{ fontFamily: "readexExtraLight" }}
+                  style={{ fontFamily: 'readexExtraLight' }}
                   keyboardType="email-address"
                   value={value}
                   onChangeText={onChange}
@@ -84,12 +94,11 @@ const Register = () => {
                 {errors.email && (
                   <Text
                     style={{
-                      fontFamily: "readexExtraLight",
+                      fontFamily: 'readexExtraLight',
                       fontSize: 12,
-                      color: colors.secondary
+                      color: colors.secondary,
                     }}
-                    className="capitalize"
-                  >
+                    className="capitalize">
                     {errors.email.message}
                   </Text>
                 )}
@@ -99,7 +108,7 @@ const Register = () => {
         </View>
 
         <View className="mt-2">
-          <Text style={{ fontFamily: "readexRegular", fontSize: 13 }}>Password</Text>
+          <Text style={{ fontFamily: 'readexRegular', fontSize: 13 }}>Password</Text>
           <Controller
             control={control}
             name="password"
@@ -107,7 +116,7 @@ const Register = () => {
               <>
                 <Input
                   placeholder="*******"
-                  style={{ fontFamily: "readexExtraLight" }}
+                  style={{ fontFamily: 'readexExtraLight' }}
                   keyboardType="visible-password"
                   value={value}
                   onChangeText={onChange}
@@ -115,12 +124,11 @@ const Register = () => {
                 {errors.password && (
                   <Text
                     style={{
-                      fontFamily: "readexExtraLight",
+                      fontFamily: 'readexExtraLight',
                       fontSize: 12,
-                      color: colors.secondary
+                      color: colors.secondary,
                     }}
-                    className="capitalize"
-                  >
+                    className="capitalize">
                     {errors.password.message}
                   </Text>
                 )}
@@ -131,63 +139,53 @@ const Register = () => {
 
         <Button
           style={{ backgroundColor: colors.primary }}
-          className="rounded-full mt-5"
+          className="mt-5 rounded-full"
           onPress={handleSubmit(onSubmit)}
-          disabled={isLoading}
-        >
-          {isLoading ?
-            <Text
-              style={{ fontFamily: "readexRegular" }}
-              className="text-white"
-            >
+          disabled={isLoading}>
+          {isLoading ? (
+            <Text style={{ fontFamily: 'readexRegular' }} className="text-white">
               Signing up...
             </Text>
-            :
-            <Text
-              style={{ fontFamily: "readexRegular" }}
-              className="text-white"
-            >
+          ) : (
+            <Text style={{ fontFamily: 'readexRegular' }} className="text-white">
               Sign Up
             </Text>
-          }
+          )}
         </Button>
 
-        <View className="flex-row items-center my-5">
-          <View className="flex-1 h-px bg-gray-300" />
-          <Text className="mx-2" style={{ fontFamily: "readexLight" }}>or</Text>
-          <View className="flex-1 h-px bg-gray-300" />
+        <View className="my-5 flex-row items-center">
+          <View className="h-px flex-1 bg-gray-300" />
+          <Text className="mx-2" style={{ fontFamily: 'readexLight' }}>
+            or
+          </Text>
+          <View className="h-px flex-1 bg-gray-300" />
         </View>
 
         <Button
           variant="outline"
-          className="flex-row items-center w-full jusitify-center"
-          onPress={googleOAuthLogin}
-        >
-          <Image
-            source={require("@/assets/images/google.png")}
-            style={{ width: 20, height: 20 }}
-          />
-          <Text
-            className="w-[60%]"
-            style={{ fontFamily: "readexRegular" }}
-          >
-            Continue with Google
+          className="jusitify-center w-full flex-row items-center"
+          onPress={onGoogleLogin}
+          disabled={isGoogleLoading}>
+          <Image source={require('@/assets/images/google.png')} style={{ width: 20, height: 20 }} />
+          <Text className="w-[60%]" style={{ fontFamily: 'readexRegular' }}>
+            {isGoogleLoading ? 'Connecting...' : 'Continue with Google'}
           </Text>
         </Button>
+        <Text className="mt-2 text-center" style={{ fontFamily: 'readexExtraLight', fontSize: 10 }}>
+          Google will ask permission to view your YouTube data. You can revoke access anytime.
+        </Text>
 
-        <View className="flex-row justify-center items-center mt-4">
-          <Text
-            style={{ fontFamily: "readexLight" }}
-          >Don't have an account? </Text>
+        <View className="mt-4 flex-row items-center justify-center">
+          <Text style={{ fontFamily: 'readexLight' }}>Don't have an account? </Text>
           <Link href="/login" className="">
-            <Text
-              style={{ fontFamily: "readexLight" }}
-              className=" underline">Sign in</Text>
+            <Text style={{ fontFamily: 'readexLight' }} className="underline">
+              Sign in
+            </Text>
           </Link>
         </View>
       </View>
     </SafeAreaView>
-  )
-}
+  );
+};
 
-export default Register
+export default Register;

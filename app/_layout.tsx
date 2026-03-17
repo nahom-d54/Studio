@@ -1,37 +1,54 @@
 import '@/global.css';
-import { useFonts } from "expo-font";
+import { useFonts } from 'expo-font';
 import { NAV_THEME } from '@/lib/theme';
 import { ThemeProvider } from '@react-navigation/native';
 import { PortalHost } from '@rn-primitives/portal';
 import { Stack } from 'expo-router';
 import { useColorScheme } from 'nativewind';
 import { Toaster } from 'sonner-native';
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase';
 
-export {
-  ErrorBoundary,
-} from 'expo-router';
+export { ErrorBoundary } from 'expo-router';
 
 export default function RootLayout() {
   const { colorScheme } = useColorScheme();
 
   const [loaded] = useFonts({
-    readexRegular: require("@/assets/fonts/ReadexPro-Regular.ttf"),
-    readexSemiBold: require("@/assets/fonts/ReadexPro-SemiBold.ttf"),
-    readexBold: require("@/assets/fonts/ReadexPro-Bold.ttf"),
-    readexMedium: require("@/assets/fonts/ReadexPro-Medium.ttf"),
-    readexLight: require("@/assets/fonts/ReadexPro-Light.ttf"),
-    readexExtraLight: require("@/assets/fonts/ReadexPro-ExtraLight.ttf")
+    readexRegular: require('@/assets/fonts/ReadexPro-Regular.ttf'),
+    readexSemiBold: require('@/assets/fonts/ReadexPro-SemiBold.ttf'),
+    readexBold: require('@/assets/fonts/ReadexPro-Bold.ttf'),
+    readexMedium: require('@/assets/fonts/ReadexPro-Medium.ttf'),
+    readexLight: require('@/assets/fonts/ReadexPro-Light.ttf'),
+    readexExtraLight: require('@/assets/fonts/ReadexPro-ExtraLight.ttf'),
   });
 
   if (!loaded) return null;
 
-  const queryClient = new QueryClient()
+  const [queryClient] = useState(() => new QueryClient());
+
+  useEffect(() => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
+      queryClient.setQueryData(['authSession'], session ?? null);
+      queryClient.invalidateQueries({ queryKey: ['user'] });
+
+      if (event === 'SIGNED_OUT') {
+        queryClient.removeQueries({ queryKey: ['ytVideos'] });
+        queryClient.removeQueries({ queryKey: ['ytMyPlaylists'] });
+        queryClient.removeQueries({ queryKey: ['ytMySubscriptions'] });
+      }
+    });
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, [queryClient]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <ThemeProvider value={NAV_THEME[colorScheme ?? "light"]}>
+      <ThemeProvider value={NAV_THEME[colorScheme ?? 'light']}>
         <QueryClientProvider client={queryClient}>
           <Stack screenOptions={{ headerShown: false }} />
         </QueryClientProvider>

@@ -10,16 +10,18 @@ import { SearchSchema, SearchType } from '@/schemas/search.schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useState } from 'react';
 import { getLinks, searchLink } from '@/api/link.controller';
-import { useUser } from '@/hooks/useUser';
+import { useGoogleAccessToken, useUser } from '@/hooks/useUser';
 import { useQuery } from '@tanstack/react-query';
-import { fetchYTData } from '@/api/youtube.data';
+import { fetchMyPlaylists, fetchMySubscriptions, fetchYTData } from '@/api/youtube.data';
 import { toast } from 'sonner-native';
 
 const Home = () => {
   const { height, width } = Dimensions.get('window');
   const [loading, setLoading] = useState<boolean>(false);
   const { data: user } = useUser();
-  const [historying, setHistorying] = useState<boolean>(false)
+  const { data: googleAuth } = useGoogleAccessToken();
+  const [historying, setHistorying] = useState<boolean>(false);
+  const accessToken = googleAuth?.accessToken ?? null;
 
   const router = useRouter();
   const {
@@ -55,7 +57,7 @@ const Home = () => {
       setLoading(false);
     } catch (error) {
       setLoading(false);
-      toast.error('unable to search the video')
+      toast.error('unable to search the video');
     } finally {
       setLoading(false);
     }
@@ -68,14 +70,26 @@ const Home = () => {
   });
 
   const { data: ytVideos, isLoading: fetchingYT } = useQuery({
-    queryKey: ['ytVideos', linksResponse?.data],
-    queryFn: () => fetchYTData(linksResponse?.data ?? []),
+    queryKey: ['ytVideos', linksResponse?.data, accessToken],
+    queryFn: () => fetchYTData(linksResponse?.data ?? [], { accessToken }),
     enabled: !!linksResponse?.data?.length,
+  });
+
+  const { data: myPlaylists } = useQuery({
+    queryKey: ['ytMyPlaylists', accessToken],
+    queryFn: () => fetchMyPlaylists(accessToken as string),
+    enabled: !!accessToken,
+  });
+
+  const { data: mySubscriptions } = useQuery({
+    queryKey: ['ytMySubscriptions', accessToken],
+    queryFn: () => fetchMySubscriptions(accessToken as string),
+    enabled: !!accessToken,
   });
 
   const displayedItem = ytVideos?.slice(0, 6) || [];
 
-  const handlePlayHistory = async (item: typeof displayedItem[0]) => {
+  const handlePlayHistory = async (item: (typeof displayedItem)[0]) => {
     if (!user?.id) return;
 
     try {
@@ -100,17 +114,17 @@ const Home = () => {
       setHistorying(false);
     }
   };
-  const [greeting, setGreeting] = useState("");
+  const [greeting, setGreeting] = useState('');
   const updateGreeting = () => {
     const currentHour = new Date().getHours();
     if (currentHour >= 5 && currentHour < 12) {
-      setGreeting("Good Morning!");
+      setGreeting('Good Morning!');
     } else if (currentHour >= 12 && currentHour < 17) {
-      setGreeting("Good Afternoon!");
+      setGreeting('Good Afternoon!');
     } else if (currentHour >= 17 && currentHour < 21) {
-      setGreeting("Good Evening!");
+      setGreeting('Good Evening!');
     } else {
-      setGreeting("Good Night!");
+      setGreeting('Good Night!');
     }
   };
 
@@ -125,11 +139,14 @@ const Home = () => {
       <View className="p-5" style={{ backgroundColor: colors.background, height: height }}>
         <View className="flex-row justify-between">
           <View>
-            <Text style={{ fontFamily: 'readexBold', fontSize: 25 }}>
-              {greeting}
-            </Text>
+            <Text style={{ fontFamily: 'readexBold', fontSize: 25 }}>{greeting}</Text>
             <Text style={{ fontFamily: 'readexRegular', fontSize: 12 }}>
               Let's play some audio ✨
+            </Text>
+            <Text style={{ fontFamily: 'readexExtraLight', fontSize: 11 }}>
+              {accessToken
+                ? `Google connected · ${myPlaylists?.length ?? 0} playlists · ${mySubscriptions?.length ?? 0} subscriptions`
+                : 'Connect Google to enable private YouTube data access'}
             </Text>
           </View>
         </View>
@@ -211,7 +228,7 @@ const Home = () => {
         </View>
 
         <View className="flex-1">
-          {ytVideos ?
+          {ytVideos ? (
             <FlatList
               data={displayedItem}
               keyExtractor={(item) => item?.videoId.toString()}
@@ -231,9 +248,7 @@ const Home = () => {
                           fontSize: 14,
                         }}
                         className="capitalize">
-                        {item.title.length > 15
-                          ? item.title.slice(0, 15) + "..."
-                          : item.title}
+                        {item.title.length > 15 ? item.title.slice(0, 15) + '...' : item.title}
                       </Text>
                       <Text
                         style={{
@@ -250,8 +265,7 @@ const Home = () => {
                       style={{ backgroundColor: colors.primary }}
                       className="items-center justify-center rounded-full"
                       onPress={() => handlePlayHistory(item)}
-                      disabled={historying}
-                    >
+                      disabled={historying}>
                       <Image
                         source={require('@/assets/images/play.png')}
                         style={{
@@ -265,17 +279,17 @@ const Home = () => {
                   </View>
                 </View>
               )}
-            /> :
+            />
+          ) : (
             <Text
               style={{
                 fontFamily: 'readexLight',
-                fontSize: 12
+                fontSize: 12,
               }}
-              className='text-center'
-            >
+              className="text-center">
               No history yet
             </Text>
-          }
+          )}
         </View>
       </View>
     </SafeAreaView>
